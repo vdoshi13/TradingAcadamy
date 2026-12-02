@@ -1,0 +1,56 @@
+{
+  "levels": [
+    { "id": 0, "title": "Mindset", "summary": "What charts can and cannot do for a value investor. Fundamentals decide what; charts help decide when.", "pass_mark": 0.8, "exam_minutes": 30, "cooldown_hours": 24, "is_available": true },
+    { "id": 1, "title": "Reading a chart", "summary": "Candles, open/high/low/close, daily vs weekly, linear vs log scale, and volume.", "pass_mark": 0.8, "exam_minutes": 45, "cooldown_hours": 24, "is_available": true },
+    { "id": 2, "title": "Trend and stages", "summary": "Higher highs and lows, trendlines, and the four stages: base, advance, top, decline.", "pass_mark": 0.8, "exam_minutes": 45, "cooldown_hours": 24, "is_available": false },
+    { "id": 3, "title": "Support and resistance", "summary": "Prior highs and lows, bases, 52-week range, breakouts that hold vs fail.", "pass_mark": 0.8, "exam_minutes": 45, "cooldown_hours": 24, "is_available": false },
+    { "id": 4, "title": "Moving averages", "summary": "50/200-day, 30-week and 10-month averages; slope; why crossovers lag.", "pass_mark": 0.8, "exam_minutes": 45, "cooldown_hours": 24, "is_available": false },
+    { "id": 5, "title": "Momentum and volume", "summary": "Weekly RSI and MACD, divergence, and volume confirming a breakout.", "pass_mark": 0.8, "exam_minutes": 45, "cooldown_hours": 24, "is_available": false },
+    { "id": 6, "title": "Relative strength", "summary": "A stock against its index and sector; leaders and laggards.", "pass_mark": 0.8, "exam_minutes": 45, "cooldown_hours": 24, "is_available": false },
+    { "id": 7, "title": "Risk and position sizing", "summary": "Invalidation levels, buying in tranches, sizing from the risk you accept.", "pass_mark": 0.9, "exam_minutes": 45, "cooldown_hours": 24, "is_available": false },
+    { "id": 8, "title": "Putting it together", "summary": "The Decision Checklist and the capstone case study.", "pass_mark": 0.8, "exam_minutes": 60, "cooldown_hours": 24, "is_available": false }
+  ],
+  "objectives": [
+    { "id": "L0-roles",    "level_id": 0, "title": "Fundamentals vs technicals" },
+    { "id": "L0-trap",     "level_id": 0, "title": "Value traps" },
+    { "id": "L0-limits",   "level_id": 0, "title": "What charts cannot tell you" },
+    { "id": "L0-horizon",  "level_id": 0, "title": "Tools for a long horizon" },
+    { "id": "L0-process",  "level_id": 0, "title": "Discipline and risk" },
+    { "id": "L1-candles",  "level_id": 1, "title": "Candle anatomy" },
+    { "id": "L1-timeframes","level_id": 1, "title": "Timeframes" },
+    { "id": "L1-scales",   "level_id": 1, "title": "Price scales and % change" },
+    { "id": "L1-volume",   "level_id": 1, "title": "Volume" }
+  ],
+  "blueprints": [
+    { "level_id": 0, "mode": "practice", "source": "bank", "objective": "L0-roles",   "count": 2 },
+    { "level_id": 0, "mode": "practice", "source": "bank", "objective": "L0-trap",    "count": 2 },
+    { "level_id": 0, "mode": "practice", "source": "bank", "objective": "L0-limits",  "count": 1 },
+    { "level_id": 0, "mode": "practice", "source": "bank", "objective": "L0-horizon", "count": 2 },
+    { "level_id": 0, "mode": "practice", "source": "bank", "objective": "L0-process", "count": 1 },
+
+    { "level_id": 0, "mode": "exam", "source": "bank", "objective": "L0-roles",   "count": 2 },
+    { "level_id": 0, "mode": "exam", "source": "bank", "objective": "L0-trap",    "count": 2 },
+    { "level_id": 0, "mode": "exam", "source": "bank", "objective": "L0-limits",  "count": 2 },
+    { "level_id": 0, "mode": "exam", "source": "bank", "objective": "L0-horizon", "count": 2 },
+    { "level_id": 0, "mode": "exam", "source": "bank", "objective": "L0-process", "count": 2 },
+
+    { "level_id": 1, "mode": "practice", "source": "bank", "objective": "L1-candles",    "count": 1 },
+    { "level_id": 1, "mode": "practice", "source": "bank", "objective": "L1-timeframes", "count": 1 },
+    { "level_id": 1, "mode": "practice", "source": "bank", "objective": "L1-volume",     "count": 1 },
+    { "level_id": 1, "mode": "practice", "source": "gen:candle_part",       "objective": "L1-candles",    "count": 2 },
+    { "level_id": 1, "mode": "practice", "source": "gen:weekly_from_daily", "objective": "L1-timeframes", "count": 1 },
+    { "level_id": 1, "mode": "practice", "source": "gen:pct_change",        "objective": "L1-scales",     "count": 1 },
+    { "level_id": 1, "mode": "practice", "source": "gen:log_compare",       "objective": "L1-scales",     "count": 1 },
+    { "level_id": 1, "mode": "practice", "source": "gen:volume_ratio",      "objective": "L1-volume",     "count": 1 },
+
+    { "level_id": 1, "mode": "exam", "source": "bank", "objective": "L1-candles",    "count": 2 },
+    { "level_id": 1, "mode": "exam", "source": "bank", "objective": "L1-timeframes", "count": 1 },
+    { "level_id": 1, "mode": "exam", "source": "bank", "objective": "L1-scales",     "count": 1 },
+    { "level_id": 1, "mode": "exam", "source": "bank", "objective": "L1-volume",     "count": 1 },
+    { "level_id": 1, "mode": "exam", "source": "gen:candle_part",       "objective": "L1-candles",    "count": 3 },
+    { "level_id": 1, "mode": "exam", "source": "gen:weekly_from_daily", "objective": "L1-timeframes", "count": 2 },
+    { "level_id": 1, "mode": "exam", "source": "gen:pct_change",        "objective": "L1-scales",     "count": 2 },
+    { "level_id": 1, "mode": "exam", "source": "gen:log_compare",       "objective": "L1-scales",     "count": 2 },
+    { "level_id": 1, "mode": "exam", "source": "gen:volume_ratio",      "objective": "L1-volume",     "count": 1 }
+  ]
+}
