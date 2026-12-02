@@ -8,7 +8,11 @@ A level unlocks only after an **80% pass on a fresh exam**. Every exam is built 
 - **Database and sign-in:** Supabase (open-source Postgres).
 - **Exams are built and graded inside the database.** The answer keys never reach the browser, so the locks can't be bypassed.
 
-Milestone 1 includes Levels 0 (Mindset) and 1 (Reading a chart). Levels 2–8 show as "coming soon".
+Levels 0–7 are live. Level 8 (Decision Checklist and capstone) shows as "coming soon".
+
+- **Levels 0–1:** lessons, question bank, and freshly generated candle, % change and volume questions.
+- **Levels 2–6:** chart questions built every week from price history by the **chart engine** (`pipeline/`). Answers are calculated from the data, never written by hand.
+- **Level 7:** position-sizing maths, with new numbers on every attempt and a 90% pass mark.
 
 ---
 
@@ -100,6 +104,36 @@ Each call creates a brand-new question with its answer worked out by the databas
 
 ---
 
+## The chart engine (weekly, automatic)
+
+The workflow `.github/workflows/refresh-charts.yml` runs every Monday, and on demand from **Actions → Refresh chart questions → Run workflow**. Each run:
+
+1. **Downloads** daily price history for 40 US stocks plus SPY from Tiingo. It rotates through 130 tickers, so the library keeps changing. Without a Tiingo key it uses realistic **synthetic** markets instead, so everything works on day one.
+2. **Builds** about 1,500 chart questions of 13 types. Only clear-cut cases are kept, every answer is calculated from the data, and every chart is anonymised: no ticker, no dates, prices rescaled.
+3. **Uploads** them to Supabase through `ingest_chart_items`, which only the secret key can call. It keeps the newest 800 per type. Real data replaces synthetic once there's enough.
+
+Learners never see the same chart question twice while unseen ones remain. The weekly run also keeps the free Supabase project active, so it isn't paused for inactivity.
+
+| Level | Question types |
+| --- | --- |
+| 2 | Primary trend, stage (with 30-week average) |
+| 3 | Support level, resistance level, position in the 52-week range |
+| 4 | Price vs a rising or falling 200-day average, latest golden or death cross, 10-month rule |
+| 5 | RSI zone, low RSI in context (uptrend vs downtrend), volume-confirmed breakout |
+| 6 | Stock vs market, strongest of four stocks |
+
+**Secrets the refresh workflow uses** (Settings → Secrets and variables → Actions):
+
+| Name | Value | Required |
+| --- | --- | --- |
+| `VITE_SUPABASE_URL` | already added | yes |
+| `SUPABASE_SECRET_KEY` | the `sb_secret_...` key from Supabase → Project Settings → API Keys | yes |
+| `TIINGO_API_KEY` | free key from tiingo.com (Account → API → Token) | no; without it, synthetic markets are used |
+
+The secret key lives **only** in GitHub secrets and is used **only** by this workflow. Never put it in the app or in a file.
+
+**Data licence note:** Tiingo's free plan is for internal use. This app shows only anonymised, rescaled charts, but if you open it to the public or charge for it, check Tiingo's terms or move to a plan that allows display.
+
 ## Editing the course (no SQL needed)
 
 - **Lessons:** `src/content/lessons/level-N.md` (Markdown).
@@ -108,7 +142,7 @@ Each call creates a brand-new question with its answer worked out by the databas
 
 After editing:
 ```bash
-npm run test:db    # checks the content, rebuilds supabase/seed.sql, tests the database logic
+npm run test:db    # checks content, rebuilds seed.sql, tests the chart engine and the database logic
 ```
 Then paste the new `supabase/seed.sql` into the Supabase SQL Editor and run it. It is safe to re-run.
 The deploy workflow runs the same checks, so a broken question file never goes live.

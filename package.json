@@ -9,7 +9,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "seed": "node scripts/build-seed.mjs",
-    "test:db": "node scripts/build-seed.mjs && node tests/db.test.mjs"
+    "test:db": "node scripts/build-seed.mjs && node tests/pipeline.test.mjs && node tests/db.test.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.49.0",

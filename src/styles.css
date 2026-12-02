@@ -115,6 +115,24 @@ input { display: block; width: 100%; margin-top: 4px; padding: 10px; border: 1px
 .vol-bar { fill: var(--line); }
 .vol-bar.today { fill: var(--accent); }
 .avg-line { stroke: var(--ink); stroke-dasharray: 6 4; stroke-width: 1.5; }
+.grid { stroke: var(--line); stroke-width: 1; }
+.baseline { stroke: var(--muted); stroke-dasharray: 3 3; stroke-width: 1; }
+.close-line { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+.ma-line { fill: none; stroke-width: 1.5; }
+.ma-line.thick { stroke-width: 3; }
+.ma-0 { stroke: #d97706; }
+.ma-1 { stroke: #7c3aed; }
+.rsi-band { fill: var(--accent-soft); }
+.rsi-level { stroke: var(--muted); stroke-dasharray: 3 3; stroke-width: 1; }
+.rsi-line { fill: none; stroke: var(--accent); stroke-width: 1.5; }
+.cmp-line { fill: none; stroke-width: 1.75; }
+.cmp-line.thick { stroke-width: 3; }
+.cmp-line.dashed { stroke-dasharray: 6 4; }
+.cmp-0 { stroke: var(--accent); }
+.cmp-1 { stroke: #d97706; }
+.cmp-2 { stroke: #16a34a; }
+.cmp-3 { stroke: #db2777; }
+.cmp-4 { stroke: var(--ink); }
 .data-table { border-collapse: collapse; font-size: 0.9rem; margin: 8px 0; font-variant-numeric: tabular-nums; }
 .data-table th, .data-table td { border: 1px solid var(--line); padding: 4px 10px; text-align: right; }
 .data-table th:first-child, .data-table td:first-child { text-align: left; }

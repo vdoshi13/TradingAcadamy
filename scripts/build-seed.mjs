@@ -13,7 +13,9 @@ const questions = readdirSync(qdir)
   .sort()
   .flatMap((f) => JSON.parse(readFileSync(join(qdir, f), 'utf8')).map((q) => ({ ...q, _file: f })));
 
-const GENERATORS = ['candle_part', 'weekly_from_daily', 'pct_change', 'log_compare', 'volume_ratio'];
+import { DATA_KINDS } from '../pipeline/lib/generators.mjs';
+const GENERATORS = ['candle_part', 'weekly_from_daily', 'pct_change', 'log_compare', 'volume_ratio',
+  'position_size', 'risk_dollars', 'stop_pct', 'tranche_avg', 'position_weight'];
 const errors = [];
 const levelIds = new Set(course.levels.map((l) => l.id));
 const objectives = new Map(course.objectives.map((o) => [o.id, o]));
@@ -39,6 +41,8 @@ for (const b of course.blueprints) {
   if (b.source === 'bank') {
     const pool = questions.filter((q) => q.objective === b.objective && q.pool === b.mode);
     if (pool.length < b.count) errors.push(`${where}: needs ${b.count} questions, bank has ${pool.length}`);
+  } else if (b.source.startsWith('data:')) {
+    if (!DATA_KINDS.includes(b.source.slice(5))) errors.push(`${where}: unknown chart question kind`);
   } else if (!(b.source.startsWith('gen:') && GENERATORS.includes(b.source.slice(4)))) {
     errors.push(`${where}: unknown source`);
   }

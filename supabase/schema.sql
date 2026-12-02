@@ -104,6 +104,23 @@ create table if not exists private.attempt_keys (
   keys       jsonb not null                 -- [{correct, objective, explanation}]
 );
 
+-- Chart questions built from price data by the weekly refresh job
+-- (pipeline/run.mjs). Answers are computed from the data, never typed.
+create table if not exists private.chart_items (
+  id          uuid primary key default gen_random_uuid(),
+  kind        text not null,
+  level_id    int  not null references public.levels(id) on delete cascade,
+  objective   text not null references public.objectives(id) on delete cascade,
+  item        jsonb not null,               -- {prompt, options, chart}
+  correct     int  not null,
+  explanation text not null,
+  shuffle     boolean not null default false,
+  source      text not null default 'synthetic',
+  batch       text,
+  created_at  timestamptz not null default now()
+);
+create index if not exists chart_items_kind on private.chart_items (kind, created_at desc);
+
 revoke all on all tables in schema private from public;
 do $$ begin
   if exists (select 1 from pg_roles where rolname = 'anon') then
@@ -222,7 +239,10 @@ declare vals numeric[]; v_correct numeric := p_candidates[1];
 begin
   vals := private.first_distinct(p_candidates, 4);
   if array_length(vals, 1) < 4 then options := null; correct := null; return; end if;
-  select jsonb_agg(case p_fmt when 'money' then private.money(v) else private.pct(v) end order by v desc)
+  select jsonb_agg(case p_fmt when 'money' then private.money(v)
+                              when 'shares' then to_char(v, 'FM999,999,990') || ' shares'
+                              when 'pctp' then to_char(v, 'FM9990.0') || '%'
+                              else private.pct(v) end order by v desc)
     into options from unnest(vals) as v;
   select (count(*))::int into correct from unnest(vals) as v where v > v_correct;
 end $$;
@@ -378,6 +398,123 @@ begin
         to_char(avg_v,'FM990.0'), to_char(today,'FM990.0'), ks[k_idx])));
 end $$;
 
+-- ---------------------------------------------------------------------
+-- Level 7: risk and position-sizing maths (exact answers)
+-- ---------------------------------------------------------------------
+create or replace function private.rand_pick(p numeric[]) returns numeric
+language sql volatile as $$ select p[1 + floor(random() * array_length(p, 1))::int] $$;
+
+create or replace function private.gen_position_size(p_objective text) returns jsonb
+language plpgsql as $$
+declare P numeric; r numeric; E numeric; S numeric; d numeric; risk numeric; n numeric; mcq record; tries int := 0;
+begin
+  loop
+    tries := tries + 1;
+    P := private.rand_pick(array[20000,25000,40000,50000,75000,100000,150000,250000]);
+    r := private.rand_pick(array[0.5,1,1.5,2]);
+    E := round((20 + random() * 280)::numeric, 2);
+    d := private.rand_pick(array[0.05,0.06,0.08,0.10,0.12,0.15,0.20]);
+    S := round(E * (1 - d), 2);
+    risk := P * r / 100;
+    n := floor(risk / (E - S));
+    select * into mcq from private.numeric_mcq(array[n, floor(P / E), floor(risk / E), floor(2 * risk / (E - S)), floor(n / 2)], 'shares');
+    exit when (mcq.options is not null and n >= 5) or tries > 30;
+  end loop;
+  return jsonb_build_object(
+    'item', jsonb_build_object(
+      'prompt', format('Your portfolio is %s and you risk %s%% of it on any one idea. You buy at %s and your invalidation (stop) level is %s. How many shares should you buy?',
+        private.money(P), r, private.money(E), private.money(S)),
+      'options', mcq.options),
+    'key', jsonb_build_object('correct', mcq.correct, 'objective', p_objective,
+      'explanation', format('Money at risk = %s × %s%% = %s. Risk per share = %s − %s = %s. Shares = %s ÷ %s = %s (round down).',
+        private.money(P), r, private.money(risk), private.money(E), private.money(S), private.money(E - S),
+        private.money(risk), private.money(E - S), to_char(n, 'FM999,999,990'))));
+end $$;
+
+create or replace function private.gen_risk_dollars(p_objective text) returns jsonb
+language plpgsql as $$
+declare n numeric; E numeric; S numeric; c numeric; mcq record;
+begin
+  n := 10 * (5 + floor(random() * 196));
+  E := round((20 + random() * 280)::numeric, 2);
+  S := round(E * (1 - private.rand_pick(array[0.05,0.07,0.08,0.10,0.12,0.15])), 2);
+  c := n * (E - S);
+  select * into mcq from private.numeric_mcq(array[c, n * E, n * S, round(c / 2, 2), c * 2], 'money');
+  return jsonb_build_object(
+    'item', jsonb_build_object(
+      'prompt', format('You own %s shares bought at %s. Your stop is %s. How much money do you lose if the stop is hit (ignoring gaps and fees)?',
+        to_char(n, 'FM999,990'), private.money(E), private.money(S)),
+      'options', mcq.options),
+    'key', jsonb_build_object('correct', mcq.correct, 'objective', p_objective,
+      'explanation', format('Loss = shares × (entry − stop) = %s × (%s − %s) = %s. Know this number before you buy.',
+        to_char(n, 'FM999,990'), private.money(E), private.money(S), private.money(c))));
+end $$;
+
+create or replace function private.gen_stop_pct(p_objective text) returns jsonb
+language plpgsql as $$
+declare E numeric; S numeric; c numeric; mcq record;
+begin
+  E := round((20 + random() * 280)::numeric, 2);
+  S := round(E * (1 - (0.04 + random() * 0.2))::numeric, 2);
+  c := round((E - S) / E * 100, 1);
+  select * into mcq from private.numeric_mcq(array[c, round((E - S) / S * 100, 1), round(S / E * 100, 1), round(c / 2, 1), round(c * 2, 1)], 'pctp');
+  return jsonb_build_object(
+    'item', jsonb_build_object(
+      'prompt', format('You buy at %s and set your stop at %s. How far below your entry is the stop, as a percentage of the entry price?',
+        private.money(E), private.money(S)),
+      'options', mcq.options),
+    'key', jsonb_build_object('correct', mcq.correct, 'objective', p_objective,
+      'explanation', format('(Entry − stop) ÷ entry × 100 = (%s − %s) ÷ %s × 100 = %s%%. Always divide by the entry price.',
+        private.money(E), private.money(S), private.money(E), to_char(c, 'FM9990.0'))));
+end $$;
+
+create or replace function private.gen_tranche_avg(p_objective text) returns jsonb
+language plpgsql as $$
+declare n1 numeric; n2 numeric; n3 numeric; p1 numeric; p2 numeric; p3 numeric; c numeric; mcq record; tries int := 0;
+begin
+  loop
+    tries := tries + 1;
+    n1 := 10 * (5 + floor(random() * 26)); n2 := 10 * (5 + floor(random() * 26)); n3 := 10 * (5 + floor(random() * 26));
+    p1 := round((20 + random() * 180)::numeric, 2);
+    p2 := round(p1 * (0.85 + random() * 0.13)::numeric, 2);
+    p3 := round(p2 * (0.85 + random() * 0.2)::numeric, 2);
+    c := round((n1 * p1 + n2 * p2 + n3 * p3) / (n1 + n2 + n3), 2);
+    select * into mcq from private.numeric_mcq(array[c, round((p1 + p2 + p3) / 3, 2), p3, p1, round((p1 + p3) / 2, 2)], 'money');
+    exit when (mcq.options is not null and abs(c - round((p1 + p2 + p3) / 3, 2)) >= 0.05) or tries > 30;
+  end loop;
+  return jsonb_build_object(
+    'item', jsonb_build_object(
+      'prompt', format('You buy in three tranches: %s shares at %s, %s shares at %s, and %s shares at %s. What is your average cost per share?',
+        to_char(n1,'FM990'), private.money(p1), to_char(n2,'FM990'), private.money(p2), to_char(n3,'FM990'), private.money(p3)),
+      'options', mcq.options),
+    'key', jsonb_build_object('correct', mcq.correct, 'objective', p_objective,
+      'explanation', format('Average cost = total spent ÷ total shares = %s ÷ %s = %s. It is weighted by shares, so it is not the simple average of the three prices.',
+        private.money(n1 * p1 + n2 * p2 + n3 * p3), to_char(n1 + n2 + n3, 'FM999,990'), private.money(c))));
+end $$;
+
+create or replace function private.gen_position_weight(p_objective text) returns jsonb
+language plpgsql as $$
+declare P numeric; n numeric; x numeric; c numeric; mcq record; tries int := 0;
+begin
+  loop
+    tries := tries + 1;
+    P := private.rand_pick(array[25000,40000,50000,80000,100000,200000]);
+    x := round((20 + random() * 280)::numeric, 2);
+    n := 10 * (1 + floor(random() * (P * 0.2 / x / 10)));
+    c := round(n * x / P * 100, 1);
+    select * into mcq from private.numeric_mcq(array[c, round(c * 2, 1), round(c / 2, 1), round(c * 10, 1), round(x / P * 100, 1)], 'pctp');
+    exit when (mcq.options is not null and c >= 1) or tries > 30;
+  end loop;
+  return jsonb_build_object(
+    'item', jsonb_build_object(
+      'prompt', format('Your portfolio is worth %s. You hold %s shares of one stock priced at %s. What percentage of your portfolio is that position?',
+        private.money(P), to_char(n, 'FM999,990'), private.money(x)),
+      'options', mcq.options),
+    'key', jsonb_build_object('correct', mcq.correct, 'objective', p_objective,
+      'explanation', format('Position value = %s × %s = %s. Weight = %s ÷ %s × 100 = %s%%. Compare it with your maximum per stock.',
+        to_char(n, 'FM999,990'), private.money(x), private.money(n * x), private.money(n * x), private.money(P), to_char(c, 'FM9990.0'))));
+end $$;
+
 create or replace function private.generate_item(p_kind text, p_objective text) returns jsonb
 language plpgsql as $$
 begin
@@ -387,6 +524,11 @@ begin
     when 'pct_change'        then private.gen_pct_change(p_objective)
     when 'log_compare'       then private.gen_log_compare(p_objective)
     when 'volume_ratio'      then private.gen_volume_ratio(p_objective)
+    when 'position_size'     then private.gen_position_size(p_objective)
+    when 'risk_dollars'      then private.gen_risk_dollars(p_objective)
+    when 'stop_pct'          then private.gen_stop_pct(p_objective)
+    when 'tranche_avg'       then private.gen_tranche_avg(p_objective)
+    when 'position_weight'   then private.gen_position_weight(p_objective)
     else null end;
 end $$;
 
@@ -486,6 +628,7 @@ declare
   bp record; q record; g jsonb; sh record;
   items jsonb := '[]'; keys jsonb := '[]'; qids text[] := '{}'; recent text[];
   open_a public.attempts; last_fail timestamptz; new_id uuid; v_exp timestamptz;
+  ci record; seen text[]; got int;
 begin
   if uid is null then raise exception 'Not signed in'; end if;
   if p_mode not in ('practice','exam') then raise exception 'Unknown mode %', p_mode; end if;
@@ -520,6 +663,10 @@ begin
     recent := '{}';
   end if;
 
+  -- Chart questions this learner has already seen in this level go last.
+  select coalesce(array_agg(x), '{}') into seen from (
+    select unnest(question_ids) x from attempts where user_id = uid and level_id = p_level) s;
+
   for bp in select * from blueprints where level_id = p_level and mode = p_mode order by id loop
     if bp.source = 'bank' then
       for q in select * from private.questions
@@ -532,6 +679,25 @@ begin
                    'objective', q.objective, 'explanation', q.explanation));
         qids  := qids || q.id;
       end loop;
+    elsif bp.source like 'data:%' then
+      got := 0;
+      for ci in select * from private.chart_items
+                 where kind = substr(bp.source, 6)
+                 order by (('ci:' || id::text) = any(seen)), random()
+                 limit bp.count loop
+        if ci.shuffle then
+          select * into sh from private.shuffle_options(ci.item->'options', ci.correct);
+          items := items || jsonb_build_array(jsonb_set(ci.item, '{options}', sh.options));
+          keys  := keys  || jsonb_build_array(jsonb_build_object('correct', sh.correct, 'objective', ci.objective, 'explanation', ci.explanation));
+        else
+          items := items || jsonb_build_array(ci.item);
+          keys  := keys  || jsonb_build_array(jsonb_build_object('correct', ci.correct, 'objective', ci.objective, 'explanation', ci.explanation));
+        end if;
+        qids := qids || ('ci:' || ci.id::text);
+        got := got + 1;
+      end loop;
+      -- No chart questions loaded yet: the weekly refresh has not run.
+      if got = 0 then return jsonb_build_object('status', 'preparing'); end if;
     elsif bp.source like 'gen:%' then
       for i in 1..bp.count loop
         g := private.generate_item(substr(bp.source, 5), bp.objective);
@@ -636,6 +802,43 @@ begin
   return res;
 end $$;
 
+-- ---------------------------------------------------------------------
+-- Weekly refresh job: add chart questions and trim the pool.
+-- Callable ONLY with the secret key (service_role), never from the app.
+-- ---------------------------------------------------------------------
+create or replace function public.ingest_chart_items(p_items jsonb, p_batch text default null, p_keep int default 800)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare x jsonb; n int := 0; v_level int; pool jsonb;
+begin
+  for x in select * from jsonb_array_elements(coalesce(p_items, '[]'::jsonb)) loop
+    select level_id into v_level from objectives where id = x->>'objective';
+    if v_level is null
+       or jsonb_typeof(x->'item'->'options') is distinct from 'array'
+       or (x->>'correct') is null
+       or (x->>'correct')::int < 0
+       or (x->>'correct')::int >= jsonb_array_length(x->'item'->'options') then
+      continue;
+    end if;
+    insert into private.chart_items (kind, level_id, objective, item, correct, explanation, shuffle, source, batch)
+    values (x->>'kind', v_level, x->>'objective', x->'item', (x->>'correct')::int,
+            coalesce(x->>'explanation', ''), coalesce((x->>'shuffle')::boolean, false),
+            coalesce(x->>'source', 'synthetic'), p_batch);
+    n := n + 1;
+  end loop;
+  -- Once a kind has at least 100 real-data questions, drop its synthetic ones.
+  delete from private.chart_items c
+   where c.source = 'synthetic'
+     and (select count(*) from private.chart_items r where r.kind = c.kind and r.source <> 'synthetic') >= 100;
+  -- Keep the newest p_keep questions per kind.
+  delete from private.chart_items c using (
+    select id from (select id, row_number() over (partition by kind order by created_at desc, id) rn
+                      from private.chart_items) r where rn > p_keep) old
+   where c.id = old.id;
+  select coalesce(jsonb_object_agg(kind, cnt), '{}'::jsonb) into pool
+    from (select kind, count(*) cnt from private.chart_items group by kind) s;
+  return jsonb_build_object('inserted', n, 'pool', pool);
+end $$;
+
 -- Only signed-in learners may call the API; helpers stay private.
 revoke all on all functions in schema private from public;
 revoke execute on function public.my_levels(), public.my_summary(),
@@ -646,5 +849,9 @@ do $$ begin
     execute 'revoke execute on function public.handle_new_user() from anon, authenticated';
     execute 'revoke execute on function public.my_levels(), public.my_summary(), public.start_attempt(int, text), public.submit_attempt(uuid, jsonb) from anon';
     execute 'grant execute on function public.my_levels(), public.my_summary(), public.start_attempt(int, text), public.submit_attempt(uuid, jsonb) to authenticated';
+    execute 'revoke execute on function public.ingest_chart_items(jsonb, text, int) from public, anon, authenticated';
+  end if;
+  if exists (select 1 from pg_roles where rolname = 'service_role') then
+    execute 'grant execute on function public.ingest_chart_items(jsonb, text, int) to service_role';
   end if;
 end $$;

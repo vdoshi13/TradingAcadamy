@@ -1,9 +1,22 @@
 import { supabase } from './supabase';
 
 export type Candle = { o: number; h: number; l: number; c: number; label?: string };
+export type Line = { label: string; values: (number | null)[]; thick?: boolean };
 export type Chart =
   | { kind: 'candles'; candles: Candle[]; showPriceLines?: boolean }
-  | { kind: 'volume'; bars: { v: number; highlight?: boolean }[]; average: number; unit: string };
+  | { kind: 'volume'; bars: { v: number; highlight?: boolean }[]; average: number; unit: string }
+  | {
+      kind: 'price';
+      style: 'candle' | 'line';
+      candles?: Candle[];
+      closes?: number[];
+      lines?: Line[];
+      volume?: number[];
+      rsi?: (number | null)[];
+      yAxis?: boolean;
+      xLabel?: string;
+    }
+  | { kind: 'compare'; series: { label: string; values: number[]; emphasis?: boolean; dashed?: boolean }[]; xLabel?: string };
 
 export type Item = {
   prompt: string;
@@ -33,7 +46,7 @@ export type Summary = { xp: number; display_name: string | null; weekly_streak: 
 
 export type StartResult =
   | { status: 'ok'; attempt_id: string; mode: 'practice' | 'exam'; items: Item[]; expires_at: string | null; resumed?: boolean }
-  | { status: 'locked' | 'unavailable' }
+  | { status: 'locked' | 'unavailable' | 'preparing' }
   | { status: 'cooldown'; next_allowed_at: string };
 
 export type ObjectiveMiss = { objective: string; missed: number; total: number };

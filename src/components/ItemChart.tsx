@@ -1,4 +1,5 @@
 import type { Candle, Chart } from '../lib/api';
+import { CompareChart, PriceChart } from './PriceCharts';
 
 const money = (x: number) => '$' + x.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
@@ -69,7 +70,10 @@ function VolumeChart({ bars, average, unit }: { bars: { v: number; highlight?: b
 }
 
 export default function ItemChart({ chart }: { chart: Chart }) {
-  return chart.kind === 'candles'
-    ? <CandleChart candles={chart.candles} showPriceLines={chart.showPriceLines} />
-    : <VolumeChart bars={chart.bars} average={chart.average} unit={chart.unit} />;
+  switch (chart.kind) {
+    case 'candles': return <CandleChart candles={chart.candles} showPriceLines={chart.showPriceLines} />;
+    case 'volume': return <VolumeChart bars={chart.bars} average={chart.average} unit={chart.unit} />;
+    case 'price': return <PriceChart {...chart} />;
+    case 'compare': return <CompareChart series={chart.series} xLabel={chart.xLabel} />;
+  }
 }

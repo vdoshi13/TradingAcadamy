@@ -31,6 +31,7 @@ export default function LevelPage() {
       const r = await api.start(id, mode);
       if (r.status === 'ok') setRunning({ attemptId: r.attempt_id, mode, items: r.items, expiresAt: r.expires_at });
       else if (r.status === 'cooldown') { setNotice(`Next exam opens ${new Date(r.next_allowed_at).toLocaleString()}.`); reload(); }
+      else if (r.status === 'preparing') setNotice('The chart questions for this level are still being prepared by the weekly data refresh. Please try again later.');
       else setNotice(r.status === 'locked' ? 'This level is locked. Pass the previous level first.' : 'This level is not available yet.');
     } catch (e) {
       setError((e as Error).message);

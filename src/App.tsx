@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { HashRouter, Link, Navigate, Route, Routes } from 'react-router-dom';
+import { HashRouter, Link, Navigate, Route, Routes, useParams } from 'react-router-dom';
 import type { Session } from '@supabase/supabase-js';
 import { configured, supabase } from './lib/supabase';
 import AuthPage, { NewPassword } from './pages/AuthPage';
@@ -48,13 +48,19 @@ export default function App() {
       <main>
         <Routes>
           <Route path="/" element={<Dashboard />} />
-          <Route path="/level/:id" element={<LevelPage />} />
+          <Route path="/level/:id" element={<LevelRoute />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
       <footer className="muted small">Educational content only. Not investment advice. Charts in exams are generated or historical, never live.</footer>
     </HashRouter>
   );
+}
+
+// A fresh page (and state) for each level, even when only the number changes.
+function LevelRoute() {
+  const { id } = useParams();
+  return <LevelPage key={id} />;
 }
 
 function SetupNeeded() {

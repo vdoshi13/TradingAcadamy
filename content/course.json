@@ -1,56 +1,844 @@
 {
   "levels": [
-    { "id": 0, "title": "Mindset", "summary": "What charts can and cannot do for a value investor. Fundamentals decide what; charts help decide when.", "pass_mark": 0.8, "exam_minutes": 30, "cooldown_hours": 24, "is_available": true },
-    { "id": 1, "title": "Reading a chart", "summary": "Candles, open/high/low/close, daily vs weekly, linear vs log scale, and volume.", "pass_mark": 0.8, "exam_minutes": 45, "cooldown_hours": 24, "is_available": true },
-    { "id": 2, "title": "Trend and stages", "summary": "Higher highs and lows, trendlines, and the four stages: base, advance, top, decline.", "pass_mark": 0.8, "exam_minutes": 45, "cooldown_hours": 24, "is_available": false },
-    { "id": 3, "title": "Support and resistance", "summary": "Prior highs and lows, bases, 52-week range, breakouts that hold vs fail.", "pass_mark": 0.8, "exam_minutes": 45, "cooldown_hours": 24, "is_available": false },
-    { "id": 4, "title": "Moving averages", "summary": "50/200-day, 30-week and 10-month averages; slope; why crossovers lag.", "pass_mark": 0.8, "exam_minutes": 45, "cooldown_hours": 24, "is_available": false },
-    { "id": 5, "title": "Momentum and volume", "summary": "Weekly RSI and MACD, divergence, and volume confirming a breakout.", "pass_mark": 0.8, "exam_minutes": 45, "cooldown_hours": 24, "is_available": false },
-    { "id": 6, "title": "Relative strength", "summary": "A stock against its index and sector; leaders and laggards.", "pass_mark": 0.8, "exam_minutes": 45, "cooldown_hours": 24, "is_available": false },
-    { "id": 7, "title": "Risk and position sizing", "summary": "Invalidation levels, buying in tranches, sizing from the risk you accept.", "pass_mark": 0.9, "exam_minutes": 45, "cooldown_hours": 24, "is_available": false },
-    { "id": 8, "title": "Putting it together", "summary": "The Decision Checklist and the capstone case study.", "pass_mark": 0.8, "exam_minutes": 60, "cooldown_hours": 24, "is_available": false }
+    {
+      "id": 0,
+      "title": "Mindset",
+      "summary": "What charts can and cannot do for a value investor. Fundamentals decide what; charts help decide when.",
+      "pass_mark": 0.8,
+      "exam_minutes": 30,
+      "cooldown_hours": 24,
+      "is_available": true
+    },
+    {
+      "id": 1,
+      "title": "Reading a chart",
+      "summary": "Candles, open/high/low/close, daily vs weekly, linear vs log scale, and volume.",
+      "pass_mark": 0.8,
+      "exam_minutes": 45,
+      "cooldown_hours": 24,
+      "is_available": true
+    },
+    {
+      "id": 2,
+      "title": "Trend and stages",
+      "summary": "Higher highs and lows, trendlines, and the four stages: base, advance, top, decline.",
+      "pass_mark": 0.8,
+      "exam_minutes": 45,
+      "cooldown_hours": 24,
+      "is_available": true
+    },
+    {
+      "id": 3,
+      "title": "Support and resistance",
+      "summary": "Prior highs and lows, bases, 52-week range, breakouts that hold vs fail.",
+      "pass_mark": 0.8,
+      "exam_minutes": 45,
+      "cooldown_hours": 24,
+      "is_available": true
+    },
+    {
+      "id": 4,
+      "title": "Moving averages",
+      "summary": "50/200-day, 30-week and 10-month averages; slope; why crossovers lag.",
+      "pass_mark": 0.8,
+      "exam_minutes": 45,
+      "cooldown_hours": 24,
+      "is_available": true
+    },
+    {
+      "id": 5,
+      "title": "Momentum and volume",
+      "summary": "Weekly RSI and MACD, divergence, and volume confirming a breakout.",
+      "pass_mark": 0.8,
+      "exam_minutes": 45,
+      "cooldown_hours": 24,
+      "is_available": true
+    },
+    {
+      "id": 6,
+      "title": "Relative strength",
+      "summary": "A stock against its index and sector; leaders and laggards.",
+      "pass_mark": 0.8,
+      "exam_minutes": 45,
+      "cooldown_hours": 24,
+      "is_available": true
+    },
+    {
+      "id": 7,
+      "title": "Risk and position sizing",
+      "summary": "Invalidation levels, buying in tranches, sizing from the risk you accept.",
+      "pass_mark": 0.9,
+      "exam_minutes": 45,
+      "cooldown_hours": 24,
+      "is_available": true
+    },
+    {
+      "id": 8,
+      "title": "Putting it together",
+      "summary": "The Decision Checklist and the capstone case study.",
+      "pass_mark": 0.8,
+      "exam_minutes": 60,
+      "cooldown_hours": 24,
+      "is_available": false
+    }
   ],
   "objectives": [
-    { "id": "L0-roles",    "level_id": 0, "title": "Fundamentals vs technicals" },
-    { "id": "L0-trap",     "level_id": 0, "title": "Value traps" },
-    { "id": "L0-limits",   "level_id": 0, "title": "What charts cannot tell you" },
-    { "id": "L0-horizon",  "level_id": 0, "title": "Tools for a long horizon" },
-    { "id": "L0-process",  "level_id": 0, "title": "Discipline and risk" },
-    { "id": "L1-candles",  "level_id": 1, "title": "Candle anatomy" },
-    { "id": "L1-timeframes","level_id": 1, "title": "Timeframes" },
-    { "id": "L1-scales",   "level_id": 1, "title": "Price scales and % change" },
-    { "id": "L1-volume",   "level_id": 1, "title": "Volume" }
+    {
+      "id": "L0-roles",
+      "level_id": 0,
+      "title": "Fundamentals vs technicals"
+    },
+    {
+      "id": "L0-trap",
+      "level_id": 0,
+      "title": "Value traps"
+    },
+    {
+      "id": "L0-limits",
+      "level_id": 0,
+      "title": "What charts cannot tell you"
+    },
+    {
+      "id": "L0-horizon",
+      "level_id": 0,
+      "title": "Tools for a long horizon"
+    },
+    {
+      "id": "L0-process",
+      "level_id": 0,
+      "title": "Discipline and risk"
+    },
+    {
+      "id": "L1-candles",
+      "level_id": 1,
+      "title": "Candle anatomy"
+    },
+    {
+      "id": "L1-timeframes",
+      "level_id": 1,
+      "title": "Timeframes"
+    },
+    {
+      "id": "L1-scales",
+      "level_id": 1,
+      "title": "Price scales and % change"
+    },
+    {
+      "id": "L1-volume",
+      "level_id": 1,
+      "title": "Volume"
+    },
+    {
+      "id": "L2-trend",
+      "level_id": 2,
+      "title": "Reading the trend"
+    },
+    {
+      "id": "L2-stages",
+      "level_id": 2,
+      "title": "The four stages"
+    },
+    {
+      "id": "L3-levels",
+      "level_id": 3,
+      "title": "Support and resistance"
+    },
+    {
+      "id": "L3-range",
+      "level_id": 3,
+      "title": "The 52-week range"
+    },
+    {
+      "id": "L3-breakouts",
+      "level_id": 3,
+      "title": "Breakouts and breakdowns"
+    },
+    {
+      "id": "L4-ma",
+      "level_id": 4,
+      "title": "Price vs the 200-day average"
+    },
+    {
+      "id": "L4-cross",
+      "level_id": 4,
+      "title": "Golden and death crosses"
+    },
+    {
+      "id": "L4-monthly",
+      "level_id": 4,
+      "title": "The 10-month rule"
+    },
+    {
+      "id": "L5-rsi",
+      "level_id": 5,
+      "title": "RSI readings"
+    },
+    {
+      "id": "L5-context",
+      "level_id": 5,
+      "title": "RSI in context"
+    },
+    {
+      "id": "L5-volume",
+      "level_id": 5,
+      "title": "Volume confirmation"
+    },
+    {
+      "id": "L6-rs",
+      "level_id": 6,
+      "title": "Stock vs the market"
+    },
+    {
+      "id": "L6-rank",
+      "level_id": 6,
+      "title": "Leaders and laggards"
+    },
+    {
+      "id": "L7-sizing",
+      "level_id": 7,
+      "title": "Position sizing"
+    },
+    {
+      "id": "L7-risk",
+      "level_id": 7,
+      "title": "Risk per position"
+    },
+    {
+      "id": "L7-tranches",
+      "level_id": 7,
+      "title": "Buying in tranches"
+    }
   ],
   "blueprints": [
-    { "level_id": 0, "mode": "practice", "source": "bank", "objective": "L0-roles",   "count": 2 },
-    { "level_id": 0, "mode": "practice", "source": "bank", "objective": "L0-trap",    "count": 2 },
-    { "level_id": 0, "mode": "practice", "source": "bank", "objective": "L0-limits",  "count": 1 },
-    { "level_id": 0, "mode": "practice", "source": "bank", "objective": "L0-horizon", "count": 2 },
-    { "level_id": 0, "mode": "practice", "source": "bank", "objective": "L0-process", "count": 1 },
-
-    { "level_id": 0, "mode": "exam", "source": "bank", "objective": "L0-roles",   "count": 2 },
-    { "level_id": 0, "mode": "exam", "source": "bank", "objective": "L0-trap",    "count": 2 },
-    { "level_id": 0, "mode": "exam", "source": "bank", "objective": "L0-limits",  "count": 2 },
-    { "level_id": 0, "mode": "exam", "source": "bank", "objective": "L0-horizon", "count": 2 },
-    { "level_id": 0, "mode": "exam", "source": "bank", "objective": "L0-process", "count": 2 },
-
-    { "level_id": 1, "mode": "practice", "source": "bank", "objective": "L1-candles",    "count": 1 },
-    { "level_id": 1, "mode": "practice", "source": "bank", "objective": "L1-timeframes", "count": 1 },
-    { "level_id": 1, "mode": "practice", "source": "bank", "objective": "L1-volume",     "count": 1 },
-    { "level_id": 1, "mode": "practice", "source": "gen:candle_part",       "objective": "L1-candles",    "count": 2 },
-    { "level_id": 1, "mode": "practice", "source": "gen:weekly_from_daily", "objective": "L1-timeframes", "count": 1 },
-    { "level_id": 1, "mode": "practice", "source": "gen:pct_change",        "objective": "L1-scales",     "count": 1 },
-    { "level_id": 1, "mode": "practice", "source": "gen:log_compare",       "objective": "L1-scales",     "count": 1 },
-    { "level_id": 1, "mode": "practice", "source": "gen:volume_ratio",      "objective": "L1-volume",     "count": 1 },
-
-    { "level_id": 1, "mode": "exam", "source": "bank", "objective": "L1-candles",    "count": 2 },
-    { "level_id": 1, "mode": "exam", "source": "bank", "objective": "L1-timeframes", "count": 1 },
-    { "level_id": 1, "mode": "exam", "source": "bank", "objective": "L1-scales",     "count": 1 },
-    { "level_id": 1, "mode": "exam", "source": "bank", "objective": "L1-volume",     "count": 1 },
-    { "level_id": 1, "mode": "exam", "source": "gen:candle_part",       "objective": "L1-candles",    "count": 3 },
-    { "level_id": 1, "mode": "exam", "source": "gen:weekly_from_daily", "objective": "L1-timeframes", "count": 2 },
-    { "level_id": 1, "mode": "exam", "source": "gen:pct_change",        "objective": "L1-scales",     "count": 2 },
-    { "level_id": 1, "mode": "exam", "source": "gen:log_compare",       "objective": "L1-scales",     "count": 2 },
-    { "level_id": 1, "mode": "exam", "source": "gen:volume_ratio",      "objective": "L1-volume",     "count": 1 }
+    {
+      "level_id": 0,
+      "mode": "practice",
+      "source": "bank",
+      "objective": "L0-roles",
+      "count": 2
+    },
+    {
+      "level_id": 0,
+      "mode": "practice",
+      "source": "bank",
+      "objective": "L0-trap",
+      "count": 2
+    },
+    {
+      "level_id": 0,
+      "mode": "practice",
+      "source": "bank",
+      "objective": "L0-limits",
+      "count": 1
+    },
+    {
+      "level_id": 0,
+      "mode": "practice",
+      "source": "bank",
+      "objective": "L0-horizon",
+      "count": 2
+    },
+    {
+      "level_id": 0,
+      "mode": "practice",
+      "source": "bank",
+      "objective": "L0-process",
+      "count": 1
+    },
+    {
+      "level_id": 0,
+      "mode": "exam",
+      "source": "bank",
+      "objective": "L0-roles",
+      "count": 2
+    },
+    {
+      "level_id": 0,
+      "mode": "exam",
+      "source": "bank",
+      "objective": "L0-trap",
+      "count": 2
+    },
+    {
+      "level_id": 0,
+      "mode": "exam",
+      "source": "bank",
+      "objective": "L0-limits",
+      "count": 2
+    },
+    {
+      "level_id": 0,
+      "mode": "exam",
+      "source": "bank",
+      "objective": "L0-horizon",
+      "count": 2
+    },
+    {
+      "level_id": 0,
+      "mode": "exam",
+      "source": "bank",
+      "objective": "L0-process",
+      "count": 2
+    },
+    {
+      "level_id": 1,
+      "mode": "practice",
+      "source": "bank",
+      "objective": "L1-candles",
+      "count": 1
+    },
+    {
+      "level_id": 1,
+      "mode": "practice",
+      "source": "bank",
+      "objective": "L1-timeframes",
+      "count": 1
+    },
+    {
+      "level_id": 1,
+      "mode": "practice",
+      "source": "bank",
+      "objective": "L1-volume",
+      "count": 1
+    },
+    {
+      "level_id": 1,
+      "mode": "practice",
+      "source": "gen:candle_part",
+      "objective": "L1-candles",
+      "count": 2
+    },
+    {
+      "level_id": 1,
+      "mode": "practice",
+      "source": "gen:weekly_from_daily",
+      "objective": "L1-timeframes",
+      "count": 1
+    },
+    {
+      "level_id": 1,
+      "mode": "practice",
+      "source": "gen:pct_change",
+      "objective": "L1-scales",
+      "count": 1
+    },
+    {
+      "level_id": 1,
+      "mode": "practice",
+      "source": "gen:log_compare",
+      "objective": "L1-scales",
+      "count": 1
+    },
+    {
+      "level_id": 1,
+      "mode": "practice",
+      "source": "gen:volume_ratio",
+      "objective": "L1-volume",
+      "count": 1
+    },
+    {
+      "level_id": 1,
+      "mode": "exam",
+      "source": "bank",
+      "objective": "L1-candles",
+      "count": 2
+    },
+    {
+      "level_id": 1,
+      "mode": "exam",
+      "source": "bank",
+      "objective": "L1-timeframes",
+      "count": 1
+    },
+    {
+      "level_id": 1,
+      "mode": "exam",
+      "source": "bank",
+      "objective": "L1-scales",
+      "count": 1
+    },
+    {
+      "level_id": 1,
+      "mode": "exam",
+      "source": "bank",
+      "objective": "L1-volume",
+      "count": 1
+    },
+    {
+      "level_id": 1,
+      "mode": "exam",
+      "source": "gen:candle_part",
+      "objective": "L1-candles",
+      "count": 3
+    },
+    {
+      "level_id": 1,
+      "mode": "exam",
+      "source": "gen:weekly_from_daily",
+      "objective": "L1-timeframes",
+      "count": 2
+    },
+    {
+      "level_id": 1,
+      "mode": "exam",
+      "source": "gen:pct_change",
+      "objective": "L1-scales",
+      "count": 2
+    },
+    {
+      "level_id": 1,
+      "mode": "exam",
+      "source": "gen:log_compare",
+      "objective": "L1-scales",
+      "count": 2
+    },
+    {
+      "level_id": 1,
+      "mode": "exam",
+      "source": "gen:volume_ratio",
+      "objective": "L1-volume",
+      "count": 1
+    },
+    {
+      "level_id": 2,
+      "mode": "practice",
+      "source": "bank",
+      "objective": "L2-trend",
+      "count": 1
+    },
+    {
+      "level_id": 2,
+      "mode": "practice",
+      "source": "bank",
+      "objective": "L2-stages",
+      "count": 1
+    },
+    {
+      "level_id": 2,
+      "mode": "practice",
+      "source": "data:trend_direction",
+      "objective": "L2-trend",
+      "count": 3
+    },
+    {
+      "level_id": 2,
+      "mode": "practice",
+      "source": "data:stage",
+      "objective": "L2-stages",
+      "count": 3
+    },
+    {
+      "level_id": 2,
+      "mode": "exam",
+      "source": "bank",
+      "objective": "L2-trend",
+      "count": 1
+    },
+    {
+      "level_id": 2,
+      "mode": "exam",
+      "source": "bank",
+      "objective": "L2-stages",
+      "count": 2
+    },
+    {
+      "level_id": 2,
+      "mode": "exam",
+      "source": "data:trend_direction",
+      "objective": "L2-trend",
+      "count": 5
+    },
+    {
+      "level_id": 2,
+      "mode": "exam",
+      "source": "data:stage",
+      "objective": "L2-stages",
+      "count": 4
+    },
+    {
+      "level_id": 3,
+      "mode": "practice",
+      "source": "bank",
+      "objective": "L3-levels",
+      "count": 1
+    },
+    {
+      "level_id": 3,
+      "mode": "practice",
+      "source": "bank",
+      "objective": "L3-breakouts",
+      "count": 1
+    },
+    {
+      "level_id": 3,
+      "mode": "practice",
+      "source": "data:support_level",
+      "objective": "L3-levels",
+      "count": 2
+    },
+    {
+      "level_id": 3,
+      "mode": "practice",
+      "source": "data:resistance_level",
+      "objective": "L3-levels",
+      "count": 2
+    },
+    {
+      "level_id": 3,
+      "mode": "practice",
+      "source": "data:range_52w",
+      "objective": "L3-range",
+      "count": 2
+    },
+    {
+      "level_id": 3,
+      "mode": "exam",
+      "source": "bank",
+      "objective": "L3-levels",
+      "count": 1
+    },
+    {
+      "level_id": 3,
+      "mode": "exam",
+      "source": "bank",
+      "objective": "L3-breakouts",
+      "count": 2
+    },
+    {
+      "level_id": 3,
+      "mode": "exam",
+      "source": "data:support_level",
+      "objective": "L3-levels",
+      "count": 3
+    },
+    {
+      "level_id": 3,
+      "mode": "exam",
+      "source": "data:resistance_level",
+      "objective": "L3-levels",
+      "count": 3
+    },
+    {
+      "level_id": 3,
+      "mode": "exam",
+      "source": "data:range_52w",
+      "objective": "L3-range",
+      "count": 3
+    },
+    {
+      "level_id": 4,
+      "mode": "practice",
+      "source": "bank",
+      "objective": "L4-ma",
+      "count": 1
+    },
+    {
+      "level_id": 4,
+      "mode": "practice",
+      "source": "bank",
+      "objective": "L4-cross",
+      "count": 1
+    },
+    {
+      "level_id": 4,
+      "mode": "practice",
+      "source": "data:price_vs_ma200",
+      "objective": "L4-ma",
+      "count": 2
+    },
+    {
+      "level_id": 4,
+      "mode": "practice",
+      "source": "data:ma_cross",
+      "objective": "L4-cross",
+      "count": 2
+    },
+    {
+      "level_id": 4,
+      "mode": "practice",
+      "source": "data:ten_month",
+      "objective": "L4-monthly",
+      "count": 2
+    },
+    {
+      "level_id": 4,
+      "mode": "exam",
+      "source": "bank",
+      "objective": "L4-ma",
+      "count": 1
+    },
+    {
+      "level_id": 4,
+      "mode": "exam",
+      "source": "bank",
+      "objective": "L4-cross",
+      "count": 1
+    },
+    {
+      "level_id": 4,
+      "mode": "exam",
+      "source": "bank",
+      "objective": "L4-monthly",
+      "count": 1
+    },
+    {
+      "level_id": 4,
+      "mode": "exam",
+      "source": "data:price_vs_ma200",
+      "objective": "L4-ma",
+      "count": 3
+    },
+    {
+      "level_id": 4,
+      "mode": "exam",
+      "source": "data:ma_cross",
+      "objective": "L4-cross",
+      "count": 3
+    },
+    {
+      "level_id": 4,
+      "mode": "exam",
+      "source": "data:ten_month",
+      "objective": "L4-monthly",
+      "count": 3
+    },
+    {
+      "level_id": 5,
+      "mode": "practice",
+      "source": "bank",
+      "objective": "L5-rsi",
+      "count": 1
+    },
+    {
+      "level_id": 5,
+      "mode": "practice",
+      "source": "bank",
+      "objective": "L5-volume",
+      "count": 1
+    },
+    {
+      "level_id": 5,
+      "mode": "practice",
+      "source": "data:rsi_zone",
+      "objective": "L5-rsi",
+      "count": 2
+    },
+    {
+      "level_id": 5,
+      "mode": "practice",
+      "source": "data:rsi_context",
+      "objective": "L5-context",
+      "count": 2
+    },
+    {
+      "level_id": 5,
+      "mode": "practice",
+      "source": "data:volume_breakout",
+      "objective": "L5-volume",
+      "count": 2
+    },
+    {
+      "level_id": 5,
+      "mode": "exam",
+      "source": "bank",
+      "objective": "L5-rsi",
+      "count": 1
+    },
+    {
+      "level_id": 5,
+      "mode": "exam",
+      "source": "bank",
+      "objective": "L5-context",
+      "count": 1
+    },
+    {
+      "level_id": 5,
+      "mode": "exam",
+      "source": "bank",
+      "objective": "L5-volume",
+      "count": 1
+    },
+    {
+      "level_id": 5,
+      "mode": "exam",
+      "source": "data:rsi_zone",
+      "objective": "L5-rsi",
+      "count": 3
+    },
+    {
+      "level_id": 5,
+      "mode": "exam",
+      "source": "data:rsi_context",
+      "objective": "L5-context",
+      "count": 3
+    },
+    {
+      "level_id": 5,
+      "mode": "exam",
+      "source": "data:volume_breakout",
+      "objective": "L5-volume",
+      "count": 3
+    },
+    {
+      "level_id": 6,
+      "mode": "practice",
+      "source": "bank",
+      "objective": "L6-rs",
+      "count": 1
+    },
+    {
+      "level_id": 6,
+      "mode": "practice",
+      "source": "bank",
+      "objective": "L6-rank",
+      "count": 1
+    },
+    {
+      "level_id": 6,
+      "mode": "practice",
+      "source": "data:rs_vs_index",
+      "objective": "L6-rs",
+      "count": 3
+    },
+    {
+      "level_id": 6,
+      "mode": "practice",
+      "source": "data:rs_rank",
+      "objective": "L6-rank",
+      "count": 3
+    },
+    {
+      "level_id": 6,
+      "mode": "exam",
+      "source": "bank",
+      "objective": "L6-rs",
+      "count": 2
+    },
+    {
+      "level_id": 6,
+      "mode": "exam",
+      "source": "bank",
+      "objective": "L6-rank",
+      "count": 1
+    },
+    {
+      "level_id": 6,
+      "mode": "exam",
+      "source": "data:rs_vs_index",
+      "objective": "L6-rs",
+      "count": 5
+    },
+    {
+      "level_id": 6,
+      "mode": "exam",
+      "source": "data:rs_rank",
+      "objective": "L6-rank",
+      "count": 4
+    },
+    {
+      "level_id": 7,
+      "mode": "practice",
+      "source": "bank",
+      "objective": "L7-sizing",
+      "count": 1
+    },
+    {
+      "level_id": 7,
+      "mode": "practice",
+      "source": "bank",
+      "objective": "L7-risk",
+      "count": 1
+    },
+    {
+      "level_id": 7,
+      "mode": "practice",
+      "source": "bank",
+      "objective": "L7-tranches",
+      "count": 1
+    },
+    {
+      "level_id": 7,
+      "mode": "practice",
+      "source": "gen:position_size",
+      "objective": "L7-sizing",
+      "count": 2
+    },
+    {
+      "level_id": 7,
+      "mode": "practice",
+      "source": "gen:risk_dollars",
+      "objective": "L7-risk",
+      "count": 1
+    },
+    {
+      "level_id": 7,
+      "mode": "practice",
+      "source": "gen:stop_pct",
+      "objective": "L7-risk",
+      "count": 1
+    },
+    {
+      "level_id": 7,
+      "mode": "practice",
+      "source": "gen:tranche_avg",
+      "objective": "L7-tranches",
+      "count": 1
+    },
+    {
+      "level_id": 7,
+      "mode": "practice",
+      "source": "gen:position_weight",
+      "objective": "L7-sizing",
+      "count": 1
+    },
+    {
+      "level_id": 7,
+      "mode": "exam",
+      "source": "bank",
+      "objective": "L7-sizing",
+      "count": 1
+    },
+    {
+      "level_id": 7,
+      "mode": "exam",
+      "source": "bank",
+      "objective": "L7-risk",
+      "count": 1
+    },
+    {
+      "level_id": 7,
+      "mode": "exam",
+      "source": "gen:position_size",
+      "objective": "L7-sizing",
+      "count": 3
+    },
+    {
+      "level_id": 7,
+      "mode": "exam",
+      "source": "gen:risk_dollars",
+      "objective": "L7-risk",
+      "count": 2
+    },
+    {
+      "level_id": 7,
+      "mode": "exam",
+      "source": "gen:stop_pct",
+      "objective": "L7-risk",
+      "count": 1
+    },
+    {
+      "level_id": 7,
+      "mode": "exam",
+      "source": "gen:tranche_avg",
+      "objective": "L7-tranches",
+      "count": 1
+    },
+    {
+      "level_id": 7,
+      "mode": "exam",
+      "source": "gen:position_weight",
+      "objective": "L7-sizing",
+      "count": 1
+    }
   ]
 }

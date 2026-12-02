@@ -1,0 +1,19 @@
+{
+  "index": "SPY",
+  "perRun": 40,
+  "tickers": [
+    "AAPL","MSFT","AMZN","GOOGL","META","NVDA","TSLA","JPM","JNJ","V",
+    "PG","UNH","HD","MA","DIS","BAC","XOM","CVX","KO","PEP",
+    "PFE","MRK","ABBV","T","VZ","CSCO","INTC","ORCL","IBM","ADBE",
+    "CRM","NFLX","WMT","COST","TGT","LOW","MCD","SBUX","NKE","BA",
+    "CAT","DE","MMM","GE","HON","UPS","FDX","LMT","RTX","GS",
+    "MS","C","WFC","AXP","BLK","SCHW","USB","PNC","TFC","COF",
+    "AMGN","GILD","BMY","LLY","MDT","ABT","TMO","DHR","CVS","CI",
+    "QCOM","TXN","AMD","MU","AMAT","LRCX","ADI","NXPI","AVGO","KLAC",
+    "F","GM","HMC","TM","EBAY","PYPL","BKNG","MAR","HLT","LUV",
+    "DAL","UAL","AAL","CCL","RCL","NEM","FCX","DOW","DD","LIN",
+    "SO","DUK","NEE","D","AEP","EXC","SPG","O","PLD","AMT",
+    "CL","KMB","GIS","K","HSY","MO","PM","KHC","MDLZ","SYY",
+    "XLF","XLE","XLK","XLV","XLI","XLP","XLU","XLY","IWM","QQQ"
+  ]
+}
