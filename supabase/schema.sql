@@ -83,6 +83,8 @@ create table if not exists public.attempts (
   result       jsonb
 );
 create index if not exists attempts_user_level on public.attempts (user_id, level_id, mode, started_at desc);
+-- Practice answers checked one at a time (locked once checked).
+alter table public.attempts add column if not exists answers jsonb;
 
 -- ---------------------------------------------------------------------
 -- Private: question bank and answer keys
@@ -726,6 +728,41 @@ begin
   return jsonb_build_object('status','ok','attempt_id',new_id,'mode',p_mode,'items',items,'expires_at',v_exp);
 end $$;
 
+
+-- Instant feedback for ONE practice question. The first answer checked is
+-- locked in, so a learner cannot peek at the answer and then change it.
+-- Exams never use this: their answers stay hidden until the end.
+create or replace function public.check_answer(p_attempt uuid, p_index int, p_choice int) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare
+  uid uuid := auth.uid(); a public.attempts; k jsonb; n int; locked int; v_correct int; v_title text;
+begin
+  if uid is null then raise exception 'Not signed in'; end if;
+  select * into a from attempts where id = p_attempt and user_id = uid for update;
+  if not found then raise exception 'Attempt not found'; end if;
+  if a.mode <> 'practice' then raise exception 'Instant feedback is only available in practice'; end if;
+  if a.submitted_at is not null then raise exception 'Attempt already submitted'; end if;
+  n := jsonb_array_length(a.items);
+  if p_index is null or p_index < 0 or p_index >= n then raise exception 'Question % does not exist', p_index; end if;
+  if p_choice is null or p_choice < 0 or p_choice >= jsonb_array_length(a.items->p_index->'options') then
+    raise exception 'Choice % does not exist', p_choice;
+  end if;
+
+  if a.answers is null then a.answers := (select jsonb_agg(null::int) from generate_series(1, n)); end if;
+  locked := (a.answers->>p_index)::int;
+  if locked is null then
+    locked := p_choice;
+    update attempts set answers = jsonb_set(a.answers, array[p_index::text], to_jsonb(p_choice)) where id = a.id;
+  end if;
+
+  select keys->p_index into k from private.attempt_keys where attempt_id = a.id;
+  v_correct := (k->>'correct')::int;
+  select title into v_title from objectives where id = k->>'objective';
+  return jsonb_build_object('index', p_index, 'chosen', locked, 'correct', v_correct,
+                            'is_correct', locked = v_correct, 'explanation', k->>'explanation',
+                            'topic', v_title, 'locked', locked <> p_choice);
+end $$;
+
 -- Grade an attempt. p_answers = JSON array of chosen option indexes (null = skipped).
 -- Practice: full feedback with correct answers and explanations.
 -- Exam: score, pass/fail and the objectives missed — never the answers.
@@ -751,6 +788,10 @@ begin
   for i in 0..n-1 loop
     chosen := case when expired or p_answers is null or jsonb_typeof(p_answers->i) <> 'number'
                    then null else (p_answers->>i)::int end;
+    -- Practice answers already checked one by one are locked in.
+    if a.mode = 'practice' and a.answers is not null and jsonb_typeof(a.answers->i) = 'number' then
+      chosen := (a.answers->>i)::int;
+    end if;
     ok := chosen is not null and chosen = (k->i->>'correct')::int;
     if ok then n_correct := n_correct + 1; end if;
     obj := k->i->>'objective';
@@ -842,13 +883,15 @@ end $$;
 -- Only signed-in learners may call the API; helpers stay private.
 revoke all on all functions in schema private from public;
 revoke execute on function public.my_levels(), public.my_summary(),
-  public.start_attempt(int, text), public.submit_attempt(uuid, jsonb), public.handle_new_user() from public;
+  public.start_attempt(int, text), public.submit_attempt(uuid, jsonb), public.check_answer(uuid, int, int),
+  public.handle_new_user() from public;
 do $$ begin
   if exists (select 1 from pg_roles where rolname = 'authenticated') then
     execute 'revoke all on all functions in schema private from anon, authenticated';
     execute 'revoke execute on function public.handle_new_user() from anon, authenticated';
     execute 'revoke execute on function public.my_levels(), public.my_summary(), public.start_attempt(int, text), public.submit_attempt(uuid, jsonb) from anon';
-    execute 'grant execute on function public.my_levels(), public.my_summary(), public.start_attempt(int, text), public.submit_attempt(uuid, jsonb) to authenticated';
+    execute 'grant execute on function public.my_levels(), public.my_summary(), public.start_attempt(int, text), public.submit_attempt(uuid, jsonb), public.check_answer(uuid, int, int) to authenticated';
+    execute 'revoke execute on function public.check_answer(uuid, int, int) from anon';
     execute 'revoke execute on function public.ingest_chart_items(jsonb, text, int) from public, anon, authenticated';
   end if;
   if exists (select 1 from pg_roles where rolname = 'service_role') then

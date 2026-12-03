@@ -77,6 +77,16 @@ export type ExamResult = {
 
 export type SubmitResult = PracticeResult | ExamResult;
 
+export type Feedback = {
+  index: number;
+  chosen: number;
+  correct: number;
+  is_correct: boolean;
+  explanation: string;
+  topic: string | null;
+  locked: boolean;
+};
+
 async function call<T>(fn: string, args?: Record<string, unknown>): Promise<T> {
   const { data, error } = await supabase.rpc(fn, args);
   if (error) throw new Error(error.message);
@@ -87,6 +97,8 @@ export const api = {
   levels: () => call<LevelRow[]>('my_levels'),
   summary: () => call<Summary>('my_summary'),
   start: (level: number, mode: 'practice' | 'exam') => call<StartResult>('start_attempt', { p_level: level, p_mode: mode }),
+  check: (attemptId: string, index: number, choice: number) =>
+    call<Feedback>('check_answer', { p_attempt: attemptId, p_index: index, p_choice: choice }),
   submit: (attemptId: string, answers: (number | null)[]) =>
     call<SubmitResult>('submit_attempt', { p_attempt: attemptId, p_answers: answers }),
   setName: async (userId: string, name: string) => {

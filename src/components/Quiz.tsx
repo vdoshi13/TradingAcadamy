@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { Item, SubmitResult } from '../lib/api';
+import type { Feedback, Item, SubmitResult } from '../lib/api';
 import ItemChart from './ItemChart';
 import { useCountdown } from './useCountdown';
 
@@ -9,6 +9,8 @@ type Props = {
   expiresAt: string | null;
   onSubmit: (answers: (number | null)[]) => Promise<SubmitResult>;
   onDone: (result: SubmitResult) => void;
+  /** Practice only: grade one question right away. */
+  onCheck?: (index: number, choice: number) => Promise<Feedback>;
 };
 
 export function ItemView({ item, chosen, onChoose, review }: {
@@ -46,13 +48,20 @@ export function ItemView({ item, chosen, onChoose, review }: {
   );
 }
 
-export default function Quiz({ mode, items, expiresAt, onSubmit, onDone }: Props) {
+export default function Quiz({ mode, items, expiresAt, onSubmit, onDone, onCheck }: Props) {
   const [answers, setAnswers] = useState<(number | null)[]>(() => items.map(() => null));
+  const [feedback, setFeedback] = useState<(Feedback | null)[]>(() => items.map(() => null));
   const [idx, setIdx] = useState(0);
   const [busy, setBusy] = useState(false);
+  const [checking, setChecking] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const left = useCountdown(expiresAt);
+  const instant = mode === 'practice' && !!onCheck;
   const answered = answers.filter((a) => a !== null).length;
+  const checked = feedback.filter(Boolean) as Feedback[];
+  const right = checked.filter((f) => f.is_correct).length;
+  const fb = feedback[idx];
+  const last = idx === items.length - 1;
 
   const submit = async () => {
     if (busy) return;
@@ -72,40 +81,88 @@ export default function Quiz({ mode, items, expiresAt, onSubmit, onDone }: Props
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [left === 0]);
 
-  const choose = (i: number) => setAnswers((a) => a.map((v, j) => (j === idx ? i : v)));
-  const last = idx === items.length - 1;
+  const choose = (i: number) => {
+    if (fb) return; // already checked: locked in
+    setAnswers((a) => a.map((v, j) => (j === idx ? i : v)));
+  };
+
+  const check = async () => {
+    const choice = answers[idx];
+    if (!onCheck || choice === null || checking) return;
+    setChecking(true);
+    setError(null);
+    try {
+      const f = await onCheck(idx, choice);
+      setFeedback((all) => all.map((v, j) => (j === idx ? f : v)));
+      setAnswers((a) => a.map((v, j) => (j === idx ? f.chosen : v)));
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setChecking(false);
+    }
+  };
+
+  const finish = () => {
+    const open = instant ? items.length - checked.length : items.length - answered;
+    const what = instant ? 'not checked yet' : 'unanswered';
+    if (open > 0 && !confirm(`${open} question(s) ${what}. Finish anyway?`)) return;
+    void submit();
+  };
 
   return (
     <div className="quiz">
       <div className="quiz-head">
         <span>{mode === 'exam' ? 'Exam' : 'Practice'} · Question {idx + 1} of {items.length}</span>
+        {instant && checked.length > 0 && <span className="running">{right} of {checked.length} correct so far</span>}
         {left !== null && <span className={left < 300 ? 'timer low' : 'timer'}>{formatLeft(left)} left</span>}
       </div>
-      <div className="progress"><div style={{ width: `${(answered / items.length) * 100}%` }} /></div>
+      <div className="progress"><div style={{ width: `${((instant ? checked.length : answered) / items.length) * 100}%` }} /></div>
 
-      <ItemView item={items[idx]} chosen={answers[idx]} onChoose={choose} />
+      <ItemView item={items[idx]} chosen={fb ? fb.chosen : answers[idx]} onChoose={fb ? undefined : choose}
+        review={fb ? { correct: fb.correct } : undefined} />
+
+      {fb && <FeedbackPanel f={fb} item={items[idx]} />}
 
       <div className="dots">
-        {items.map((_, i) => (
-          <button key={i} aria-label={`Question ${i + 1}`}
-            className={'dot' + (i === idx ? ' current' : '') + (answers[i] !== null ? ' done' : '')}
-            onClick={() => setIdx(i)} />
-        ))}
+        {items.map((_, i) => {
+          const f = feedback[i];
+          const state = f ? (f.is_correct ? ' right' : ' wrong') : answers[i] !== null ? ' done' : '';
+          return <button key={i} aria-label={`Question ${i + 1}`} className={'dot' + (i === idx ? ' current' : '') + state} onClick={() => setIdx(i)} />;
+        })}
       </div>
 
       <div className="quiz-nav">
         <button className="btn ghost" disabled={idx === 0} onClick={() => setIdx(idx - 1)}>Back</button>
-        {!last && <button className="btn" onClick={() => setIdx(idx + 1)}>Next</button>}
-        {last && (
-          <button className="btn primary" disabled={busy} onClick={() => {
-            if (answered < items.length && !confirm(`${items.length - answered} question(s) unanswered. Submit anyway?`)) return;
-            void submit();
-          }}>
-            {busy ? 'Grading…' : mode === 'exam' ? 'Submit exam' : 'Check answers'}
+        {instant && !fb && (
+          <button className="btn primary" disabled={answers[idx] === null || checking} onClick={check}>
+            {checking ? 'Checking…' : 'Check answer'}
+          </button>
+        )}
+        {(!instant || fb) && !last && (
+          <button className={instant ? 'btn primary' : 'btn'} onClick={() => setIdx(idx + 1)}>{instant ? 'Next question' : 'Next'}</button>
+        )}
+        {(!instant || fb) && last && (
+          <button className="btn primary" disabled={busy} onClick={finish}>
+            {busy ? 'Grading…' : mode === 'exam' ? 'Submit exam' : instant ? 'See my results' : 'Check answers'}
           </button>
         )}
       </div>
       {error && <p className="error">{error}</p>}
+    </div>
+  );
+}
+
+function FeedbackPanel({ f, item }: { f: Feedback; item: Item }) {
+  const letter = (i: number) => String.fromCharCode(65 + i);
+  return (
+    <div className={`feedback ${f.is_correct ? 'good' : 'bad'}`} role="status" aria-live="polite">
+      <div className="verdict">
+        {f.is_correct
+          ? <>✓ Correct: {letter(f.correct)}. {item.options[f.correct]}</>
+          : <>✗ Not quite. You chose {letter(f.chosen)}; the answer is {letter(f.correct)}. {item.options[f.correct]}</>}
+      </div>
+      <p>{f.explanation}</p>
+      {f.topic && <div className="topic">Topic: {f.topic}</div>}
     </div>
   );
 }

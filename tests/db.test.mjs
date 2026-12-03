@@ -83,6 +83,41 @@ ok('practice submit returns full feedback with explanations');
 await fails(() => rpc(ALICE, 'submit_attempt', `'${r.attempt_id}', '[]'::jsonb`), /already submitted/);
 ok('an attempt cannot be submitted twice');
 
+const keyOf = async (id) => (await admin(`select keys from private.attempt_keys where attempt_id = $1`, [id]))[0].keys;
+// ---- Instant feedback in practice ----------------------------------------------
+{
+  const pr = await rpc(ALICE, 'start_attempt', '0, \'practice\'');
+  const k = await keyOf(pr.attempt_id);
+  const right = k[0].correct, wrong = (k[1].correct + 1) % pr.items[1].options.length;
+  let f = await rpc(ALICE, 'check_answer', `'${pr.attempt_id}', 0, ${right}`);
+  assert.equal(f.is_correct, true);
+  assert.equal(f.correct, right);
+  assert.ok(f.explanation.length > 10 && f.topic);
+  f = await rpc(ALICE, 'check_answer', `'${pr.attempt_id}', 1, ${wrong}`);
+  assert.equal(f.is_correct, false);
+  assert.equal(f.chosen, wrong);
+  assert.equal(f.correct, k[1].correct);
+  ok('practice: each answer is checked instantly with right/wrong, the correct answer, explanation and topic');
+
+  f = await rpc(ALICE, 'check_answer', `'${pr.attempt_id}', 1, ${k[1].correct}`);
+  assert.equal(f.chosen, wrong);
+  assert.equal(f.is_correct, false);
+  assert.equal(f.locked, true);
+  ok('the first checked answer is locked in; changing it after seeing the answer does not count');
+
+  await fails(() => rpc(BOB, 'check_answer', `'${pr.attempt_id}', 2, 0`), /not found/);
+  await fails(() => rpc(ALICE, 'check_answer', `'${pr.attempt_id}', 99, 0`), /does not exist/);
+  await fails(() => rpc(ALICE, 'check_answer', `'${pr.attempt_id}', 2, 9`), /does not exist/);
+  ok('another learner, or a question or choice that does not exist, is refused');
+
+  // Final score uses the locked answers, even if the browser sends others.
+  const allRight = k.map((q) => q.correct);
+  const res0 = await rpc(ALICE, 'submit_attempt', `'${pr.attempt_id}', '${JSON.stringify(allRight)}'::jsonb`);
+  assert.equal(res0.correct, k.length - 1);
+  ok('the final practice score uses the locked answers');
+  await fails(() => rpc(ALICE, 'check_answer', `'${pr.attempt_id}', 3, 0`), /already submitted/);
+}
+
 // ---- Locks -------------------------------------------------------------------
 r = await rpc(ALICE, 'start_attempt', '1, \'exam\'');
 assert.equal(r.status, 'locked');
@@ -122,8 +157,9 @@ const e1again = await rpc(ALICE, 'start_attempt', '0, \'exam\'');
 assert.equal(e1again.attempt_id, e1.attempt_id);
 assert.equal(e1again.resumed, true);
 ok('exam: 10 items, time limit set, refreshing resumes the same exam');
+await fails(() => rpc(ALICE, 'check_answer', `'${e1.attempt_id}', 0, 0`), /only available in practice/);
+ok('exams give no instant feedback: answers stay hidden until the end');
 
-const keyOf = async (id) => (await admin(`select keys from private.attempt_keys where attempt_id = $1`, [id]))[0].keys;
 let keys = await keyOf(e1.attempt_id);
 const wrong = keys.map((k) => (k.correct + 1) % 4);
 res = await rpc(ALICE, 'submit_attempt', `'${e1.attempt_id}', '${JSON.stringify(wrong)}'::jsonb`);

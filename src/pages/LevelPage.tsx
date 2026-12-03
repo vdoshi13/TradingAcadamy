@@ -57,6 +57,7 @@ export default function LevelPage() {
           items={running.items}
           expiresAt={running.expiresAt}
           onSubmit={(answers) => { sent.current = answers; return api.submit(running.attemptId, answers); }}
+          onCheck={running.mode === 'practice' ? (i, c) => api.check(running.attemptId, i, c) : undefined}
           onDone={(res) => { setResult({ res, items: running.items, answers: sent.current }); setRunning(null); setTab(running.mode); reload(); }}
         />
       </div>
@@ -92,7 +93,7 @@ export default function LevelPage() {
             ? <PracticeReview r={result.res} items={result.items} answers={result.answers} onAgain={() => start('practice')} onExam={() => { setResult(null); setTab('exam'); }} />
             : <>
                 <h3>Practice</h3>
-                <p>Unlimited practice. Every set is new, and you see the correct answers and explanations straight away. Practice never locks anything.</p>
+                <p>Unlimited practice. Every set is new. Check each answer as you go: you'll see straight away whether you were right, the correct answer, and why. Practice never locks anything.</p>
                 <p className="muted">Sessions completed: {level.practice_sessions}</p>
                 <button className="btn primary" onClick={() => start('practice')}>Start a practice set</button>
               </>}
